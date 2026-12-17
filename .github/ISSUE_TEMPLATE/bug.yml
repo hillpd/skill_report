@@ -1,0 +1,54 @@
+name: Report a problem
+description: Something on the site is wrong or fails to draw
+title: 'Problem: '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Do not attach or paste your Activision export
+
+        This page is public. Your export holds your email, gamertags, purchases and login locations.
+        A file uploaded here may stay reachable even after it is deleted.
+        This project does not accept export files. Any issue or comment that contains one is deleted.
+  - type: checkboxes
+    id: no-export
+    attributes:
+      label: Before you continue
+      options:
+        - label: I have not attached or pasted my export file, or any part of it.
+          required: true
+  - type: dropdown
+    id: sample
+    attributes:
+      label: Does it also happen with the sample file?
+      description: The landing page has a "Download the sample file" link. Load it and look at the same place.
+      options:
+        - 'Yes, the sample shows the same problem'
+        - 'No, the sample looks right'
+        - 'I did not try the sample'
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where on the site
+      description: The page and the title of the chart, table or panel.
+      placeholder: 'Patterns page, Short matches panel'
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What you saw and what you expected
+      description: Describe it in words. Do not paste rows from your export.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: 'Firefox 140 on Windows'
+    validations:
+      required: false

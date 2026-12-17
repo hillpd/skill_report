@@ -1,0 +1,1 @@
+{ "name": "skill-report-check", "private": true, "version": "1.0.0", "description": "Loads the page in a headless DOM and checks it against an export file.", "dependencies": { "jsdom": "^24.0.0" } }

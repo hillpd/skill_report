@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>SKILL_REPORT: your hidden Call of Duty rating (unofficial)</title>
+    <link rel="icon" type="image/svg+xml" href="img/favicon.svg" />
+    <meta
+      name="description"
+      content="Reads your Activision data export in the browser and works out what moves the hidden Skill rating. Nothing is uploaded."
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <main id="landing" class="land">
+      <header class="hero">
+        <div class="hero-main">
+          <p class="kicker">Modern Warfare 4 // hidden rating</p>
+          <h1 class="hero-word" data-brand="word"></h1>
+        </div>
+        <ul class="hero-tags" aria-label="What the report splits out">
+          <li><i class="tag-a"></i>By map</li>
+          <li><i class="tag-b"></i>By mode</li>
+          <li><i class="tag-c"></i>Camo grind</li>
+          <li><i class="tag-d"></i>Event maps</li>
+        </ul>
+      </header>
+      <p class="land-tag">Unofficial. Runs in your browser. Nothing is uploaded.</p>
+      <p class="land-lede">
+        Your Activision data export holds a hidden <b>Skill</b> value for every Modern Warfare 4 match. This
+        page shows where that rating went up and down: by map, by mode, and for Combat Outpost on its own.
+        Mark your camo grind to see what it cost.
+      </p>
+      <img
+        class="land-shot"
+        src="img/preview.png"
+        width="1336"
+        height="948"
+        alt="Example chart from the sample file: Skill gained and lost by mode, one line per mode."
+      />
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".html,.htm,text/html" hidden />
+        <span class="drop-t">Drop your ACTIVISION_ACCOUNT.html here</span>
+        <span class="drop-o">or click to choose the file</span>
+      </label>
+      <p class="cod-muted sample-note">
+        No export yet? <button class="btn" type="button" id="sample-load">Load the sample</button> The sample
+        is synthetic. It is not a real player's data, and its Skill values are simulated. You can also
+        <a href="sample/sample-export.html" download>download it</a>.
+      </p>
+      <p id="status" class="land-status" role="status"></p>
+      <section class="land-sec">
+        <h2>How to get the file</h2>
+        <ol class="cod-list">
+          <li>
+            Go to the
+            <a href="https://support.activision.com/privacy" target="_blank" rel="noopener noreferrer"
+              >Activision Privacy Portal</a
+            >
+            and submit a request to access your personal information. A computer is easier than a phone for
+            the next steps.
+          </li>
+          <li>The export arrives by email as a ZIP, usually within a day.</li>
+          <li>Unzip it and drop the file whose name ends in ACTIVISION_ACCOUNT.html above.</li>
+        </ol>
+      </section>
+      <section class="land-sec">
+        <h2>Your file stays on your computer</h2>
+        <ul class="cod-list">
+          <li>The page has no server. The file is read and analysed by the code running in this tab.</li>
+          <li>
+            The code makes no network requests. The page's security policy also blocks them, including fetch,
+            form posts and loading anything from another site.
+          </li>
+          <li>
+            Only the Modern Warfare 4 multiplayer match table is read. Every other table is skipped, including
+            account details, purchases, gamertags and login sessions.
+          </li>
+          <li>
+            The source is public. You can also download it and open index.html with your network turned off.
+          </li>
+        </ul>
+        <p>
+          <b>Keep it that way.</b> Never post or send your export file anywhere, including to this project. It
+          holds your email, gamertags, purchases and login locations. This project does not accept export
+          files. <a id="report-link" hidden rel="noopener">Report a problem</a>
+        </p>
+      </section>
+      <section class="land-sec">
+        <h2>What you get</h2>
+        <ul class="cod-list">
+          <li>Rating gained and lost for every 6v6 map and mode.</li>
+          <li>Combat Outpost as its own rating.</li>
+          <li>Your camo grind split out and priced in XP and rating.</li>
+          <li>Event maps kept apart from regular play, so you can see what they did.</li>
+        </ul>
+      </section>
+      <section class="land-sec">
+        <h2>Limits</h2>
+        <ul class="cod-list">
+          <li>Only Modern Warfare 4 multiplayer is read and analysed.</li>
+          <li>
+            The method was built from one player's history. The numbers are worked out again from your file,
+            but what the site looks for was chosen from that one account. If your rating behaves differently,
+            the site can miss it or read it wrong. Each panel says so when your file does not support its
+            result.
+          </li>
+          <li>Activision does not document the Skill field. Every reading of it here is an inference.</li>
+          <li>Small samples give noisy numbers. Check the match counts next to each figure.</li>
+        </ul>
+      </section>
+      <footer class="land-foot">
+        Unofficial fan project. Not affiliated with, endorsed by or sponsored by Activision Publishing, Inc.
+        Call of Duty and Activision are trademarks of their owners.
+      </footer>
+    </main>
+    <div id="report" hidden>
+      <div class="top">
+        <div class="top-in">
+          <span class="brand" data-brand="word"></span
+          ><span class="seg seg-page" id="page" role="group" aria-label="Page"
+            ><button type="button" data-pick="report" aria-pressed="true">Report</button
+            ><button type="button" data-pick="how" aria-pressed="false">How it works</button></span
+          >
+          <nav class="cod-nav" id="nav-how" aria-label="How it works" hidden>
+            <a href="#pat-explain">Explained</a><a href="#pat-worth">What a match is worth</a
+            ><a href="#pat-anchor">Anchoring</a><a href="#pat-late">Late updates</a
+            ><a href="#pat-short">Unfinished matches</a>
+          </nav>
+          <nav class="cod-nav" id="nav-report" aria-label="Sections">
+            <a href="#cod-gain">Gained and lost</a><a href="#cod-sess">Sessions</a>
+          </nav>
+          <button class="btn" id="again" type="button">Load another file</button>
+        </div>
+        <div class="flt" id="flt">
+          <div class="flt-in">
+            <span class="flt-left"
+              ><button class="btn flt-more" type="button" id="flt-more" aria-expanded="false">Filters</button
+              ><span class="seg" id="rating" role="group" aria-label="Rating"
+                ><button type="button" data-pick="six" aria-pressed="true">6v6 modes</button
+                ><button type="button" data-pick="co" aria-pressed="false">Combat Outpost</button></span
+              >
+              <span class="seg" id="play" role="group" aria-label="Which part of your play" hidden
+                ><button type="button" data-pick="all" aria-pressed="true">Everything</button
+                ><button type="button" data-pick="reg" aria-pressed="false">Regular</button
+                ><button type="button" data-pick="grind" aria-pressed="false">Camo grind</button
+                ><button type="button" data-pick="event" aria-pressed="false">Event maps</button></span
+              >
+              <span class="seg" id="view" role="group" aria-label="How Skill changes are counted"
+                ><button
+                  type="button"
+                  data-pick="raw"
+                  aria-pressed="false"
+                  title="Each change as you saw it during play"
+                >
+                  Raw</button
+                ><button
+                  type="button"
+                  data-pick="stab"
+                  aria-pressed="true"
+                  title="Only the part of each change that lasted"
+                >
+                  Stabilized
+                </button></span
+              >
+              <span class="flt-sum" id="flt-sum" role="status"></span
+            ></span>
+            <span class="flt-btns"
+              ><button
+                class="btn"
+                type="button"
+                id="grind-toggle"
+                aria-expanded="false"
+                aria-controls="grind-body event-body flt-body"
+              >
+                Camo grind, event maps and hidden maps
+              </button></span
+            >
+          </div>
+          <div class="flt-body" id="grind-body" hidden>
+            <div class="flt-head"><b>Define your camo grind</b><span id="grind-def"></span></div>
+            <div class="flt-row">
+              <span class="flt-l">Maps</span>
+              <div class="chips grind-chips" id="grind-maps"></div>
+            </div>
+            <div class="flt-row">
+              <span class="flt-l">Modes</span>
+              <div class="chips grind-chips" id="grind-modes"></div>
+            </div>
+            <div class="flt-row">
+              <span class="flt-l">Dates</span>
+              <div class="grind-when">
+                <label class="grind-check"><input type="checkbox" id="grind-use" /> Use a date range</label>
+                <div id="grind-strip"></div>
+                <div class="dual off" id="grind-dual">
+                  <span class="dual-track"></span><span class="dual-fill" id="grind-fill"></span
+                  ><input
+                    type="range"
+                    id="grind-a"
+                    min="0"
+                    max="1"
+                    step="1"
+                    value="0"
+                    aria-label="Start of the date range"
+                  /><input
+                    type="range"
+                    id="grind-b"
+                    min="0"
+                    max="1"
+                    step="1"
+                    value="1"
+                    aria-label="End of the date range"
+                  />
+                </div>
+                <p class="cod-muted" id="grind-dates"></p>
+              </div>
+            </div>
+            <div class="flt-row">
+              <span class="flt-l">Rule</span
+              ><span class="seg" id="grind-rule" role="group" aria-label="How the place and the dates combine"
+                ><button type="button" data-pick="either" aria-pressed="true">Either</button
+                ><button type="button" data-pick="both" aria-pressed="false">Both</button></span
+              ><span class="cod-muted" id="grind-rule-note"></span>
+            </div>
+          </div>
+          <div class="flt-body" id="event-body" hidden>
+            <div class="flt-head"><b>Event maps</b><span id="event-def"></span></div>
+            <div class="flt-row">
+              <span class="flt-l">Maps</span>
+              <div class="chips grind-chips" id="event-maps"></div>
+            </div>
+            <p class="cod-muted">
+              An event map is any map outside the regular pool, such as a limited-time holiday map. These
+              matches are kept apart from regular play so you can see what they did to your rating.
+              <span id="event-note"></span>
+            </p>
+          </div>
+          <div class="flt-body" id="flt-body" hidden>
+            <div class="flt-head">
+              <b>Hide maps and modes</b><button class="btn" type="button" id="flt-clear">Show all</button>
+            </div>
+            <div class="flt-row">
+              <span class="flt-l">Maps</span>
+              <div class="chips" id="flt-maps"></div>
+            </div>
+            <div class="flt-row">
+              <span class="flt-l">Modes</span>
+              <div class="chips" id="flt-modes"></div>
+            </div>
+            <p class="cod-muted">
+              Select a chip to hide or show it. Hidden maps and modes are left out of the charts. The camo
+              grind is not left out. It is compared with the rest of your play. The link in your address bar
+              keeps your choices.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="cod" id="page-report">
+          <header class="cod-block readout" id="cod-top">
+            <p class="kicker">Report // your file</p>
+            <h1 class="head-word" data-brand="word"></h1>
+            <p class="cod-lede">
+              <b data-draw="val" data-source="mp_overall" data-field="matches" data-row="0" data-fmt="i">—</b>
+              Modern Warfare 4 multiplayer matches over
+              <b data-draw="val" data-source="mp_overall" data-field="hours" data-row="0" data-fmt="d1">—</b>
+              hours, from
+              <span data-draw="val" data-source="mp_overall" data-field="first_date" data-row="0">—</span> to
+              <span data-draw="val" data-source="mp_overall" data-field="last_date" data-row="0">—</span>. Win
+              rate
+              <b data-draw="val" data-source="mp_overall" data-field="win_pct" data-row="0" data-fmt="p">—</b
+              >, K/D
+              <b data-draw="val" data-source="mp_overall" data-field="kd" data-row="0" data-fmt="d2">—</b>.
+            </p>
+            <p class="cod-muted">Dates and hours are in your time zone (<span id="zone"></span>).</p>
+          </header>
+          <section class="cod-sec" id="cod-gain">
+            <h2>Where your rating was gained and lost</h2>
+            <div class="cod-block" id="cod-two" hidden>
+              <h3>Your two ratings side by side</h3>
+              <p class="cod-muted">
+                The 6v6 modes and Combat Outpost each have their own rating. Select a number to see the chart
+                or panel it comes from.
+              </p>
+              <div data-draw="tworatings" data-source="two_ratings">—</div>
+            </div>
+            <p class="cod-block cod-caution" id="cod-caution" role="status" hidden></p>
+            <div class="cod-block" id="cod-net">
+              <h3>Net Skill</h3>
+              <div data-draw="nettiles" data-source="net_tiles">—</div>
+            </div>
+            <div class="cod-panel cod-wide" data-only="co" id="cod-skill-chart">
+              <h3>Combat Outpost rating over time</h3>
+              <div class="cod-chart cod-tall" data-draw="skillchart" data-track="co" data-source="mp">—</div>
+            </div>
+            <div class="cod-panel" data-only="six" id="cod-gain-map">
+              <h3>Skill gained and lost by map</h3>
+              <p class="cod-answer cod-answer-sm" data-draw="gainanswer" data-source="gain_net_map"></p>
+              <p class="cod-muted">
+                Running Skill change for each map with 20 or more matches, smoothed. The horizontal axis is
+                the share of that map's matches played so far. The three largest gains and losses are colored.
+              </p>
+              <div
+                class="cod-chart cod-tall"
+                data-draw="gainchart"
+                data-highlight="3"
+                data-source="gain_cum_map"
+              >
+                —
+              </div>
+            </div>
+            <div class="cod-panel" data-only="six" id="cod-gain-mode">
+              <h3>Skill gained and lost by mode</h3>
+              <p class="cod-answer cod-answer-sm" data-draw="gainanswer" data-source="gain_net_mode"></p>
+              <p class="cod-muted">
+                Running Skill change for each game type with 20 or more matches. The horizontal axis is the
+                share of that group's matches played so far.
+              </p>
+              <div class="cod-chart cod-tall" data-draw="gainchart" data-source="gain_cum_mode">—</div>
+            </div>
+            <details class="cod-more" id="cod-gain-map-table" data-only="six">
+              <summary>Table: every map</summary>
+              <div class="cod-scroll">
+                <table class="cod-table" data-source="gain_net_map" data-row-key="name">
+                  <thead>
+                    <tr>
+                      <th data-field="name">Map</th>
+                      <th data-field="matches" data-fmt="i">Matches</th>
+                      <th data-field="net" data-fmt="i">Net Skill</th>
+                      <th data-field="per_match" data-fmt="d2">Per match</th>
+                      <th data-field="gained_pct" data-fmt="p">Matches that gained</th>
+                    </tr>
+                  </thead>
+                  <tbody data-draw="rows"></tbody>
+                </table>
+              </div>
+            </details>
+            <details class="cod-more" id="cod-gain-mode-table" data-only="six">
+              <summary>Table: every mode</summary>
+              <div class="cod-scroll">
+                <table class="cod-table" data-source="gain_net_mode" data-row-key="name">
+                  <thead>
+                    <tr>
+                      <th data-field="name">Mode</th>
+                      <th data-field="matches" data-fmt="i">Matches</th>
+                      <th data-field="net" data-fmt="i">Net Skill</th>
+                      <th data-field="per_match" data-fmt="d2">Per match</th>
+                      <th data-field="gained_pct" data-fmt="p">Matches that gained</th>
+                    </tr>
+                  </thead>
+                  <tbody data-draw="rows"></tbody>
+                </table>
+              </div>
+            </details>
+            <div class="cod-block" id="cod-pairs" data-only="six">
+              <h3>Skill per match, by map and mode</h3>
+              <p class="cod-answer cod-answer-sm" data-draw="gridanswer" data-source="pair_grid"></p>
+              <p class="cod-muted">
+                Average Skill change per match, one row per map and one column per mode. Only modes that make
+                up at least a tenth of the shown matches get a column. The small number in each cell is its
+                match count.
+              </p>
+              <div class="cod-legend2">
+                <span class="cod-lg-h">Against zero</span
+                ><span class="cod-lg"
+                  ><span><i class="lg-dot lg-gain"></i>Clear gain</span
+                  ><span><i class="lg-dot lg-loss"></i>Clear loss</span
+                  ><span><i class="lg-dot lg-open"></i>Cannot tell</span></span
+                >
+                <span class="cod-lg-h">Against its map</span
+                ><span class="cod-lg"
+                  ><span><i class="lg-tick"></i>Other modes on this map</span
+                  ><span
+                    ><i class="lg-out"></i>Outlier: unusually good or bad for this map. The arrow points to
+                    the mode from the map's other modes.</span
+                  ></span
+                >
+              </div>
+              <div class="cod-scroll">
+                <div class="cod-chart cod-tall" data-draw="pairgrid" data-source="pair_grid">—</div>
+              </div>
+              <p class="cod-muted">
+                The line through each dot is its likely range. A dot is colored only with 10 or more matches
+                and a range that clears zero.
+              </p>
+            </div>
+            <div class="cod-block" id="cod-gain-culled">
+              <h3>What the hidden matches did</h3>
+              <p class="cod-muted">
+                One row for each map or mode hidden with the filters. Empty when nothing is hidden.
+              </p>
+              <div class="cod-scroll">
+                <table class="cod-table" data-source="gain_culled" data-row-key="name">
+                  <thead>
+                    <tr>
+                      <th data-field="name">Hidden</th>
+                      <th data-field="matches" data-fmt="i">Matches</th>
+                      <th data-field="net" data-fmt="i">Net Skill</th>
+                      <th data-field="per_match" data-fmt="d2">Per match</th>
+                      <th data-field="gained_pct" data-fmt="p">Matches that gained</th>
+                    </tr>
+                  </thead>
+                  <tbody data-draw="rows"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="cod-block cod-result" id="cod-grind-cost">
+              <p class="cod-q">What did the camo grind buy, and what did it cost?</p>
+              <div data-draw="grindpanel" data-source="grind_cost">—</div>
+              <p class="cod-muted">
+                Every map with 20 or more matches in this rating, fastest XP first. Bars compare the rows.
+              </p>
+              <div class="cod-scroll">
+                <table class="cod-table" data-source="grind_by_map" data-row-key="name">
+                  <thead>
+                    <tr>
+                      <th data-field="name">Map</th>
+                      <th data-field="matches" data-fmt="i">Matches</th>
+                      <th data-field="grind_matches" data-fmt="i">In the camo grind</th>
+                      <th data-field="hours" data-fmt="d1">Hours</th>
+                      <th data-field="xp_per_hour" data-fmt="i" data-bar="plain">XP per hour</th>
+                      <th data-field="weapon_xp_per_hour" data-fmt="i" data-bar="plain">
+                        Weapon XP per hour
+                      </th>
+                      <th data-field="skill_per_hour" data-fmt="d1" data-bar="signed">Skill per hour</th>
+                    </tr>
+                  </thead>
+                  <tbody data-draw="rows"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="cod-block cod-result" id="cod-win">
+              <p class="cod-q">Does winning move your rating?</p>
+              <div data-draw="winpanel" data-source="win_effect">—</div>
+            </div>
+            <div class="cod-block cod-result" id="cod-obj-panel">
+              <p class="cod-q">Does playing the objective move your rating?</p>
+              <div data-draw="objpanel" data-source="objective_skill">—</div>
+            </div>
+            <div class="cod-panel cod-wide" data-only="six" id="cod-skill-chart-rest">
+              <h3>6v6 rating over time</h3>
+              <div class="cod-chart cod-tall" data-draw="skillchart" data-track="rest" data-source="mp">
+                —
+              </div>
+            </div>
+          </section>
+          <section class="cod-sec" id="cod-sess">
+            <h2>Sessions</h2>
+            <p
+              class="cod-block cod-line"
+              id="cod-sess-line"
+              data-draw="sesssentence"
+              data-source="cr_session_summary"
+            >
+              —
+            </p>
+            <div class="cod-panel cod-wide" id="cod-six-sess-skill">
+              <h3>Skill change per session</h3>
+              <p class="cod-muted">Sum of the Skill changes credited to the matches of each session.</p>
+              <div class="cod-legend">
+                <span><span class="cod-sw" data-series="0"></span>Gained</span
+                ><span><span class="cod-sw" data-series="1"></span>Lost</span>
+              </div>
+              <div
+                class="cod-chart"
+                data-draw="barchart"
+                data-source="cr_sessions"
+                data-x="session"
+                data-field="skill_change"
+                data-fmt="i"
+                data-sign="1"
+                data-split="1"
+                data-ref="0"
+                data-label="Skill change per session"
+                data-xlabel="Session"
+                data-vlabel="Skill change"
+              >
+                —
+              </div>
+            </div>
+            <div class="cod-block cod-result" id="cod-session-gain">
+              <p class="cod-q">Do gains come early in a session?</p>
+              <div data-draw="sessionpanel" data-source="session_gain">—</div>
+            </div>
+            <details class="cod-more" id="cod-log">
+              <summary>Match log, all matches</summary>
+              <p class="cod-muted">
+                Newest first, nothing left out. Skill is the rating going into the match. Change is the Skill
+                change credited to it, blank where none was credited.
+              </p>
+              <div class="cod-scroll">
+                <table class="cod-table" data-source="cr_log" data-row-key="match_no">
+                  <thead>
+                    <tr>
+                      <th data-field="match_no" data-fmt="i">Match</th>
+                      <th data-field="session" data-fmt="i">Session</th>
+                      <th data-field="local_date">Date</th>
+                      <th data-field="local_time">Time</th>
+                      <th data-field="game_type">Game type</th>
+                      <th data-field="map">Map</th>
+                      <th data-field="match_outcome">Result</th>
+                      <th data-field="kills" data-fmt="i">Kills</th>
+                      <th data-field="deaths" data-fmt="i">Deaths</th>
+                      <th data-field="kd" data-fmt="d2">K/D</th>
+                      <th data-field="score" data-fmt="i">Score</th>
+                      <th data-field="skill" data-fmt="i">Skill</th>
+                      <th data-field="change" data-fmt="i">Change</th>
+                    </tr>
+                  </thead>
+                  <tbody data-draw="rows"></tbody>
+                </table>
+              </div>
+            </details>
+          </section>
+        </div>
+        <div class="cod" id="page-how" hidden>
+          <header class="cod-block readout">
+            <p class="kicker">How it works // the method</p>
+            <h1>How the rating works</h1>
+            <p class="cod-lede">
+              What moves the Skill value, and three things it does that the export never explains. Everything
+              here is worked out from your file, in your browser.
+            </p>
+            <p class="cod-muted">
+              These are patterns seen in the data. The export shows what the value did, not why.
+            </p>
+          </header>
+          <div class="cod-pat" id="pat-explain">
+            <h2>How much is explained</h2>
+            <p class="cod-lede">
+              This checks the method. It splits all of the rating's movement by what explains it.
+            </p>
+          </div>
+          <section class="cod-sec">
+            <div class="cod-block cod-result" id="pat-explain-panel">
+              <p class="cod-q">How much of your rating's movement do the patterns explain?</p>
+              <div data-draw="explainpanel" data-source="explained">—</div>
+            </div>
+          </section>
+          <div class="cod-pat" id="pat-worth">
+            <h2>What a match is worth</h2>
+            <p class="cod-lede">
+              The Skill value on a row is your rating going into that match. The change shows on the next row
+              of the same rating.
+            </p>
+          </div>
+          <section class="cod-sec">
+            <div class="cod-block cod-result" id="cod-rules">
+              <p class="cod-q">What are a kill, a death, an assist and a suicide worth?</p>
+              <div data-draw="worthpanel" data-source="skill_weights">—</div>
+            </div>
+            <div class="cod-block cod-result" id="cod-split">
+              <p class="cod-q">Are there two ratings?</p>
+              <div data-draw="splitpanel" data-source="skill_groupings">—</div>
+            </div>
+            <details class="cod-more" id="cod-density">
+              <summary>Is a kill worth less in a busy match?</summary>
+              <p class="cod-muted">
+                Skill per net kill, grouped by how many kills and deaths a match had per minute, then by how
+                far into your history the match was. Read down the first table. If the value falls as matches
+                get busier, a kill is worth less in a busy match.
+              </p>
+
+              <div class="cod-scroll">
+                <table class="cod-table" data-source="skill_density" data-row-key="group">
+                  <thead>
+                    <tr>
+                      <th data-field="group">Matches by kill density</th>
+                      <th data-field="matches" data-fmt="i">Matches</th>
+                      <th data-field="kills_plus_deaths" data-fmt="i">Avg kills plus deaths</th>
+                      <th data-field="points_per_net_kill" data-fmt="d2">Skill per net kill</th>
+                    </tr>
+                  </thead>
+                  <tbody data-draw="rows"></tbody>
+                </table>
+              </div>
+              <div class="cod-scroll">
+                <table class="cod-table" data-source="skill_experience" data-row-key="period">
+                  <thead>
+                    <tr>
+                      <th data-field="period">Experience</th>
+                      <th data-field="matches" data-fmt="i">Matches</th>
+                      <th data-field="points_per_net_kill" data-fmt="d2">Skill per net kill</th>
+                    </tr>
+                  </thead>
+                  <tbody data-draw="rows"></tbody>
+                </table>
+              </div>
+            </details>
+          </section>
+          <div class="cod-pat" id="pat-anchor">
+            <h2>Anchoring</h2>
+            <p class="cod-lede">
+              The Skill value behaves like two layers. A <b>stable rating</b> carries from one session to the
+              next. A <b>session swing</b> sits on top of it and moves with every match. The swing does not
+              last. The rating keeps only part of it.
+            </p>
+            <p class="cod-muted">
+              The two ratings are measured separately. A rating can be anchored at breaks, during play, or
+              both. The panel shows what your file supports. The Stabilized view on the report uses it: each
+              match is counted for the part of its change that lasted.
+            </p>
+          </div>
+          <section class="cod-sec" id="anc-rule">
+            <div class="cod-block cod-result" id="anc-panel">
+              <p class="cod-q">Is your rating anchored, and when?</p>
+              <div data-draw="anchorpanel" data-source="anchor">—</div>
+            </div>
+            <div class="cod-block" id="anc-scatter">
+              <h3>Session swing against the change across the break</h3>
+              <p class="cod-muted">
+                One dot per session after your first 50 matches. Dots along the top dashed line would mean a
+                session's change is kept in full. Dots along the sloping dashed line would mean all of it is
+                handed back. The solid line is the rule fitted to your sessions.
+              </p>
+              <div class="cod-chart cod-tall" data-draw="anchorscatter" data-source="anchor">—</div>
+            </div>
+            <div class="cod-block" id="anc-timeline">
+              <h3>Stable rating over time</h3>
+              <p class="cod-muted">
+                The white line joins the rating at the start of each session. That is the stable rating. Each
+                thin spike shows how far that session swung before the break, blue for up and orange for down.
+                The line moves by only part of each spike. The violet band is the level the stable rating
+                tends toward, where it can be told.
+              </p>
+              <div class="cod-chart cod-tall" data-draw="stabletimeline" data-source="anchor">—</div>
+            </div>
+            <div class="cod-block" id="anc-gaps">
+              <h3>Advanced: how long a gap counts as a break</h3>
+              <p class="cod-muted">
+                The unexplained move is what the rating did after a match, minus what the kills and deaths of
+                that match would normally do. If the rating is recalculated at a break, short gaps should look
+                like back to back matches and long gaps should not. The dashed line is back to back matches.
+                Violet bars are clearly above it. The shaded area is what the slider counts as a break. Moving
+                the slider changes the break used everywhere on the site.
+              </p>
+              <div data-draw="gapstrip" data-source="anchor_gaps">—</div>
+            </div>
+            <div class="cod-block" id="anc-checks">
+              <h3>Does the theory survive checks?</h3>
+              <p class="cod-answer cod-answer-sm" data-draw="checksummary" data-source="anchor_checks"></p>
+              <details class="cod-more" id="anc-checks-table">
+                <summary>The checks, one by one</summary>
+                <p class="cod-muted">
+                  Each row is something the simplest form of the theory predicts, tested on your sessions.
+                  <b>Refines the theory</b> means the anchoring is there but the simplest form misses a
+                  detail. A difference between short and long sessions, or between early and late matches,
+                  suggests the stable rating also absorbs some of the swing while you play. A pull back in the
+                  rating you see during play would be direct evidence of the same thing.
+                </p>
+                <div class="cod-scroll">
+                  <table class="cod-table cod-wrap" data-source="anchor_checks" data-row-key="check">
+                    <thead>
+                      <tr>
+                        <th data-field="check">If the theory is right</th>
+                        <th data-field="expected">We should see</th>
+                        <th data-field="found">Your sessions</th>
+                        <th data-field="verdict">Verdict</th>
+                      </tr>
+                    </thead>
+                    <tbody data-draw="rows"></tbody>
+                  </table>
+                </div>
+              </details>
+            </div>
+            <details class="cod-more" id="anc-ledger">
+              <summary>Session ledger</summary>
+              <p class="cod-muted">
+                Newest first. Kept is the rating after the break minus the rating at the start of the session.
+                Miss is how far the fitted rule was from what happened.
+              </p>
+              <div class="cod-scroll">
+                <table class="cod-table" data-source="anchor_ledger" data-row-key="session">
+                  <thead>
+                    <tr>
+                      <th data-field="session" data-fmt="i">Session</th>
+                      <th data-field="date">Started</th>
+                      <th data-field="matches" data-fmt="i">Matches</th>
+                      <th data-field="start" data-fmt="i">Rating at start</th>
+                      <th data-field="swing" data-fmt="i" data-bar="signed">Session swing</th>
+                      <th data-field="gap_hours" data-fmt="d1">Break, hours</th>
+                      <th data-field="after" data-fmt="i">Rating after break</th>
+                      <th data-field="kept" data-fmt="i" data-bar="signed">Kept</th>
+                      <th data-field="kept_pct" data-fmt="i">Kept, %</th>
+                      <th data-field="miss" data-fmt="i">Miss</th>
+                    </tr>
+                  </thead>
+                  <tbody data-draw="rows"></tbody>
+                </table>
+              </div>
+            </details>
+            <section class="cod-sec" id="anc-limits">
+              <h2>What is not known about anchoring</h2>
+              <ul class="cod-list">
+                <li>Why the rating changes at a break. The export shows that it does, not the reason.</li>
+                <li>
+                  Exactly which matches of a session the kept part comes from. The stabilized view splits a
+                  session in the same proportion for every match. If early matches keep more than late ones,
+                  it credits early matches slightly too little and late matches slightly too much. Session
+                  totals are not affected.
+                </li>
+                <li>
+                  Whether the share that is kept is the same for every player. It was worked out on one
+                  account.
+                </li>
+                <li>
+                  Whether matchmaking uses the stable rating or the rating with the swing included. The export
+                  has no information about lobbies.
+                </li>
+                <li>
+                  The session still in progress has no break after it, so its stabilized figures are
+                  provisional.
+                </li>
+              </ul>
+            </section>
+          </section>
+          <div class="cod-pat" id="pat-late">
+            <h2>Late updates</h2>
+            <p class="cod-lede">
+              If the next match starts before the update arrives, that row still shows the old value, and the
+              change appears one row further on.
+            </p>
+          </div>
+          <section class="cod-sec">
+            <div class="cod-block cod-result" id="pat-late-panel">
+              <p class="cod-q">Do some matches update the rating a row late?</p>
+              <div data-draw="latepanel" data-source="counted">—</div>
+            </div>
+            <details class="cod-more" id="cod-lag">
+              <summary>The tables behind it</summary>
+              <h3>The detail behind it</h3>
+              <p>
+                When the next match starts soon after one ends, the new row still shows the old rating. The
+                update then lands one row later, together with that match's own change.
+              </p>
+              <div class="cod-scroll">
+                <table class="cod-table" data-source="skill_lag" data-row-key="turnaround">
+                  <thead>
+                    <tr>
+                      <th data-field="turnaround">Time from match end to next start</th>
+                      <th data-field="matches" data-fmt="i">Full matches</th>
+                      <th data-field="unchanged_pct" data-fmt="p">Showing no change</th>
+                    </tr>
+                  </thead>
+                  <tbody data-draw="rows"></tbody>
+                </table>
+              </div>
+              <div class="cod-scroll">
+                <table class="cod-table" data-source="skill_lag_weights" data-row-key="previous_match">
+                  <thead>
+                    <tr>
+                      <th data-field="previous_match">What the previous match did</th>
+                      <th data-field="matches" data-fmt="i">Matches</th>
+                      <th data-field="this_match" data-fmt="d2">Skill per net kill, this match</th>
+                      <th data-field="previous" data-fmt="d2">Skill per net kill, previous match</th>
+                      <th data-field="previous_margin" data-fmt="d2">Margin of error</th>
+                    </tr>
+                  </thead>
+                  <tbody data-draw="rows"></tbody>
+                </table>
+              </div>
+            </details>
+          </section>
+          <div class="cod-pat" id="pat-short">
+            <h2>Unfinished matches</h2>
+            <p class="cod-lede">
+              A match that ends for you well before its normal length usually leaves the rating untouched,
+              whatever happened in it. Almost all of these are recorded as a loss, which points to matches
+              that were left or dropped.
+            </p>
+          </div>
+          <section class="cod-sec">
+            <div class="cod-block cod-result" id="pat-short-panel">
+              <p class="cod-q">How many of your matches counted?</p>
+              <div data-draw="countedpanel" data-source="counted">—</div>
+            </div>
+            <details class="cod-more" id="pat-cutoff">
+              <summary>How the cutoff is set for each rating</summary>
+              <h3>The cutoff is different for each rating</h3>
+              <p class="cod-muted">
+                The export has no flag for a match you left, so the site uses match length to find them.
+              </p>
+              <p class="cod-muted">
+                The site tries every cutoff from 1 to 20 minutes in half minute steps and keeps the one that
+                puts the fewest matches on the wrong side. Wrong side means a shorter match that moved the
+                rating, or a longer match that did not. The last column shows the range of cutoffs that fit
+                within two matches of the best one. A wide range means the cutoff is soft. Matches below the
+                cutoff are treated as thrown out. Longer matches that showed no change are treated as late
+                updates.
+              </p>
+              <div class="cod-scroll">
+                <table class="cod-table" data-source="cutoff_fit" data-row-key="track">
+                  <thead>
+                    <tr>
+                      <th data-field="track">Rating</th>
+                      <th data-field="cutoff_min" data-fmt="d1">Cutoff, minutes</th>
+                      <th data-field="how">How it was set</th>
+                      <th data-field="below" data-fmt="i">Shorter matches</th>
+                      <th data-field="below_moved" data-fmt="i">Of those, moved the rating</th>
+                      <th data-field="above" data-fmt="i">Longer matches</th>
+                      <th data-field="above_still" data-fmt="i">Of those, no change</th>
+                      <th data-field="wrong" data-fmt="i">Wrong side</th>
+                      <th data-field="about_as_good">Fits about as well</th>
+                    </tr>
+                  </thead>
+                  <tbody data-draw="rows"></tbody>
+                </table>
+              </div>
+            </details>
+            <details class="cod-more" id="cod-gain-intro">
+              <summary>Counts behind the crediting</summary>
+              <h3>How Skill changes are credited</h3>
+              <p class="cod-muted">
+                Each change in Skill is credited to the match before it in the same rating. The first rated
+                match is left out because its change is a calibration jump. A full match that shows no change
+                had its update delayed, so its expected share is moved back to it from the next row. Short
+                matches are not credited.
+              </p>
+              <div class="cod-scroll">
+                <table class="cod-table" data-source="skill_audit" data-row-key="track">
+                  <thead>
+                    <tr>
+                      <th data-field="track">Rating</th>
+                      <th data-field="delayed_updates_moved" data-fmt="i">Late updates moved back</th>
+                      <th data-field="short_matches_ignored" data-fmt="i">Unfinished matches not credited</th>
+                      <th data-field="unattributed_changes" data-fmt="i">Changes left unattributed</th>
+                      <th data-field="unattributed_net" data-fmt="i">Unattributed Skill</th>
+                    </tr>
+                  </thead>
+                  <tbody data-draw="rows"></tbody>
+                </table>
+              </div>
+            </details>
+          </section>
+          <div class="cod-pat" id="pat-tables">
+            <h2>Full tables</h2>
+          </div>
+          <section class="cod-sec">
+            <details class="cod-more" id="cod-grind-summary">
+              <summary>Net Skill for both ratings and both views</summary>
+              <h3>Everything, regular play and camo grind</h3>
+              <p class="cod-muted">
+                Net Skill is the sum of credited changes. Raw rows count each change as you saw it during
+                play, and movement across breaks sits in its own column. Stabilized rows count what lasted, so
+                the movement across breaks is already inside them. A few unfinished matches still show a
+                change that could not be placed. Those are not pinned on a map or mode and have their own
+                column. Everything is the sum of the other columns. Both ratings are shown and the hide
+                filters are ignored here. The evidence is on the How it works page.
+              </p>
+              <div class="cod-scroll">
+                <table class="cod-table" data-source="grind_summary" data-row-key="key">
+                  <thead>
+                    <tr>
+                      <th data-field="track">Rating</th>
+                      <th data-field="view">Counted</th>
+                      <th data-field="matches" data-fmt="i">Matches</th>
+                      <th data-field="net_all" data-fmt="i" data-bar="signed">Everything</th>
+                      <th data-field="net_regular" data-fmt="i" data-bar="signed">Regular</th>
+                      <th data-field="net_grind" data-fmt="i" data-bar="signed">Camo grind</th>
+                      <th data-field="net_event" data-fmt="i" data-bar="signed">Event maps</th>
+                      <th data-field="net_drift" data-fmt="i" data-bar="signed">Across breaks</th>
+                      <th data-field="net_loose" data-fmt="i" data-bar="signed">
+                        Unfinished matches, not credited
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody data-draw="rows"></tbody>
+                </table>
+              </div>
+            </details>
+            <details class="cod-more" id="anc-compare">
+              <summary>Raw against stabilized, by map and mode</summary>
+              <h3>Raw against stabilized</h3>
+              <p class="cod-muted">
+                The same matches counted both ways. Raw is the change you saw during play. Stabilized is what
+                lasted. Raw totals leave out the movement across breaks. Stabilized totals include it. Neither
+                view credits your first rated match or matches too short to count.
+              </p>
+              <div class="cod-scroll">
+                <table class="cod-table" data-source="anchor_compare" data-row-key="key">
+                  <thead>
+                    <tr>
+                      <th data-field="group">Split by</th>
+                      <th data-field="name">Group</th>
+                      <th data-field="matches" data-fmt="i">Matches</th>
+                      <th data-field="raw" data-fmt="i" data-bar="signed">Net Skill, raw</th>
+                      <th data-field="stab" data-fmt="i" data-bar="signed">Net Skill, stabilized</th>
+                    </tr>
+                  </thead>
+                  <tbody data-draw="rows"></tbody>
+                </table>
+              </div>
+            </details>
+          </section>
+        </div>
+      </div>
+    </div>
+    <script src="vendor/d3.min.js"></script>
+    <script src="js/runtime.js"></script>
+    <script src="js/parser.js"></script>
+    <script src="js/calc.js"></script>
+    <script src="js/draw.js"></script>
+    <script src="js/brand.js"></script>
+    <script src="js/maps.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/share.js"></script>
+  </body>
+</html>

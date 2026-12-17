@@ -1,0 +1,5 @@
+# Never commit a personal data export.
+*ACTIVISION_ACCOUNT*
+*.zip
+*.csv
+node_modules/
