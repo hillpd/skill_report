@@ -14,6 +14,7 @@ A useful report has three things:
 
 - No build step and no dependencies beyond the copy of d3 in `vendor/`.
 - The page must make no network requests. Keep to the Content Security Policy in `index.html`: no inline scripts and no inline `style` attributes.
+- The policy cannot stop navigation or WebRTC. Never add code that opens or moves to another address, and never use `RTCPeerConnection`.
 - Never commit an export file, or numbers taken from one. Test against `sample/sample-export.html`.
 - Run `node tests/check.js` before sending a change. It must report no failed calculations and no draw failures.
 - Format with Prettier. The settings are in `.prettierrc.json`.

@@ -740,7 +740,7 @@ html {
   cursor: pointer;
 }
 .dual.off {
-  opacity: 0.35;
+  opacity: 0.55;
 }
 .seg.off {
   opacity: 0.45;
@@ -1325,4 +1325,63 @@ html {
 .cod-chart.cod-empty {
   min-height: 0;
   color: var(--color-fg-muted);
+}
+
+/* A small triangle on a button that opens or closes a panel. It points right when closed and down when open. */
+.twist {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-right: 7px;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 6px solid currentColor;
+  transition: transform 0.12s;
+}
+[aria-expanded='true'] > .twist {
+  transform: rotate(90deg);
+}
+.twist.up {
+  transform: rotate(-90deg);
+}
+.btn-twist[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.flt-close {
+  display: flex;
+  justify-content: flex-end;
+}
+/* The ? button beside the Raw and Stabilized switch, and the note it opens. */
+.help {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.help:hover,
+.help[aria-expanded='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.flt-note {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 4px 16px 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.flt-note p {
+  margin: 0 0 6px;
+  max-width: 82ch;
+}
+.flt-note b {
+  color: var(--color-fg);
 }

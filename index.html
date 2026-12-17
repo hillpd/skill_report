@@ -74,15 +74,22 @@
         <ul class="cod-list">
           <li>The page has no server. The file is read and analysed by the code running in this tab.</li>
           <li>
-            The code makes no network requests. The page's security policy also blocks them, including fetch,
-            form posts and loading anything from another site.
+            The code sends nothing. After the page has loaded, it makes no network requests while it reads
+            your file or draws the report.
+          </li>
+          <li>
+            The page's security policy is a second guard. It blocks the background ways of sending data:
+            fetch, form posts, and scripts, images or frames from another site. It cannot block everything. A
+            browser will still follow a link to another page, and the policy does not cover WebRTC. The code
+            uses neither, which you can check in the source.
           </li>
           <li>
             Only the Modern Warfare 4 multiplayer match table is read. Every other table is skipped, including
             account details, purchases, gamertags and login sessions.
           </li>
           <li>
-            The source is public. You can also download it and open index.html with your network turned off.
+            The source is public. For full assurance, download it and open index.html with your network turned
+            off. The page works the same.
           </li>
         </ul>
         <p>
@@ -156,31 +163,54 @@
                   type="button"
                   data-pick="raw"
                   aria-pressed="false"
-                  title="Each change as you saw it during play"
+                  title="Raw: every Skill change is counted as you saw it, match by match"
                 >
                   Raw</button
                 ><button
                   type="button"
                   data-pick="stab"
-                  aria-pressed="true"
-                  title="Only the part of each change that lasted"
+                  aria-pressed="false"
+                  title="Stabilized: each match counts only for the part of its change that the rating kept after your next break"
                 >
                   Stabilized
                 </button></span
+              ><button
+                class="help"
+                type="button"
+                id="view-help"
+                aria-expanded="false"
+                aria-controls="view-note"
+                aria-label="What Raw and Stabilized mean"
+                title="What Raw and Stabilized mean"
               >
+                ?
+              </button>
               <span class="flt-sum" id="flt-sum" role="status"></span
             ></span>
             <span class="flt-btns"
               ><button
-                class="btn"
+                class="btn btn-twist"
                 type="button"
                 id="grind-toggle"
                 aria-expanded="false"
                 aria-controls="grind-body event-body flt-body"
               >
-                Camo grind, event maps and hidden maps
+                <span class="twist" aria-hidden="true"></span>Camo grind, event maps and hidden maps
               </button></span
             >
+          </div>
+          <div class="flt-note" id="view-note" hidden>
+            <p>
+              <b>Raw</b> counts every Skill change as you saw it, match by match. <b>Stabilized</b> counts
+              only what lasted. After a break the rating comes back having kept just part of what your last
+              session did, so a hot or cold streak is worth less than it looked. Stabilized gives each match
+              that lasting share.
+            </p>
+            <p>
+              Use Raw to see what happened. Use Stabilized to see what stuck. Stabilized is only offered when
+              your file has enough breaks to measure the effect.
+              <button type="button" class="go" data-go="anc-panel" data-page="how">See the evidence</button>
+            </p>
           </div>
           <div class="flt-body" id="grind-body" hidden>
             <div class="flt-head"><b>Define your camo grind</b><span id="grind-def"></span></div>
@@ -257,6 +287,11 @@
               grind is not left out. It is compared with the rest of your play. The link in your address bar
               keeps your choices.
             </p>
+            <div class="flt-close">
+              <button class="btn btn-twist" type="button" id="grind-close">
+                <span class="twist up" aria-hidden="true"></span>Close
+              </button>
+            </div>
           </div>
         </div>
       </div>

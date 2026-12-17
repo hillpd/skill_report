@@ -304,22 +304,8 @@
       .querySelectorAll('#flt-maps .chip, #flt-modes .chip')
       .forEach((b) => b.classList.toggle('off', b.getAttribute('aria-pressed') === 'true'));
 
-    const use = !!S.gfrom,
-      a = $('grind-a'),
-      b = $('grind-b'),
-      lo = Math.min(+a.value, +b.value),
-      hi = Math.max(+a.value, +b.value);
-    $('grind-use').checked = use;
-    a.disabled = b.disabled = !use;
-    $('grind-dual').classList.toggle('off', !use);
-    $('grind-fill').style.left = (lo / Math.max(days.length - 1, 1)) * 100 + '%';
-    $('grind-fill').style.width = ((hi - lo) / Math.max(days.length - 1, 1)) * 100 + '%';
-    $('grind-dates').textContent = use
-      ? dayLabel(days[lo]) +
-        ' to ' +
-        dayLabel(days[hi]) +
-        '. Grey is all matches that day. Amber is on the maps and modes picked above.'
-      : 'No date range. Grey is all matches per day. Amber is on the maps and modes picked above.';
+    const use = !!S.gfrom;
+    showRange();
     const both = use && (S.gmaps.length || S.gmodes.length);
     $('grind-rule').classList.toggle('off', !both);
     $('grind-rule').closest('.flt-row').hidden = !both;
@@ -329,8 +315,28 @@
         ? 'A match counts only if it is on those maps or modes and inside those dates.'
         : 'A match counts if it is on those maps or modes, or inside those dates.'
       : 'Only matters when you pick both a place and a date range.';
-    if (!$('grind-body').hidden) drawStrip(lo, hi);
     dash.render($('report'));
+  }
+  // Brings the date sliders, the bar between them, the label and the strip in line with the state. This is
+  // cheap, so it runs on every step of a drag. The full redraw waits until the drag pauses.
+  function showRange() {
+    const use = !!S.gfrom,
+      a = $('grind-a'),
+      b = $('grind-b'),
+      lo = Math.min(+a.value, +b.value),
+      hi = Math.max(+a.value, +b.value),
+      span = Math.max(days.length - 1, 1);
+    $('grind-use').checked = use;
+    $('grind-dual').classList.toggle('off', !use);
+    $('grind-fill').style.left = (lo / span) * 100 + '%';
+    $('grind-fill').style.width = ((hi - lo) / span) * 100 + '%';
+    $('grind-dates').textContent = use
+      ? dayLabel(days[lo]) +
+        ' to ' +
+        dayLabel(days[hi]) +
+        '. Grey is all matches that day. Amber is on the maps and modes picked above.'
+      : 'No date range. Drag a handle to set one. Grey is all matches per day. Amber is on the maps and modes picked above.';
+    if (!$('grind-body').hidden) drawStrip(lo, hi);
   }
   // After the definition changes: show regular play once a grind exists, everything when it does not.
   function settle() {
@@ -372,7 +378,7 @@
       ends = ranged ? [h.gfrom, h.gto].sort() : [null, null];
     S = {
       page: h.page === 'how' ? 'how' : 'report',
-      view: h.view === 'raw' ? 'raw' : 'stab',
+      view: h.view === 'stab' ? 'stab' : 'raw',
       brk: BREAKS.includes(h.brk) ? h.brk : 60,
       rating: co && (h.rating === 'co' || co === all.length) ? 'co' : 'six',
       play: ['all', 'reg', 'grind', 'event'].includes(h.play) ? h.play : null,
@@ -523,6 +529,20 @@
       settle();
     }),
   );
+  // Only the two handles take the pointer, so a click on the track between them would do nothing. Such a
+  // click moves the nearer handle to that spot.
+  $('grind-dual').addEventListener('pointerdown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    const box = $('grind-dual').getBoundingClientRect(),
+      max = +$('grind-a').max,
+      v = Math.round(Math.min(Math.max((e.clientX - box.left) / box.width, 0), 1) * max),
+      near =
+        Math.abs(v - +$('grind-a').value) <= Math.abs(v - +$('grind-b').value) ? $('grind-a') : $('grind-b');
+    near.value = v;
+    near.dispatchEvent(new Event('input'));
+    near.dispatchEvent(new Event('change'));
+    near.focus();
+  });
   // The camo grind date range: a checkbox to turn it on and two sliders for its ends.
   $('grind-use').addEventListener('change', (e) => {
     if (e.target.checked) readRange();
@@ -532,25 +552,59 @@
     }
     settle();
   });
-  for (const id of ['grind-a', 'grind-b'])
+  // Moving a handle turns the range on. While a handle moves only the sliders and the strip are updated,
+  // so the drag stays smooth. The report is redrawn when the handle is released or rests for a moment.
+  let rangeTimer = null;
+  const rangeDone = () => {
+    clearTimeout(rangeTimer);
+    rangeTimer = null;
+    settle();
+  };
+  for (const id of ['grind-a', 'grind-b']) {
     $(id).addEventListener('input', () => {
       readRange();
-      settle();
+      showRange();
+      clearTimeout(rangeTimer);
+      rangeTimer = setTimeout(rangeDone, 400);
     });
+    $(id).addEventListener('change', () => {
+      if (rangeTimer) rangeDone();
+    });
+  }
   // Show all: clears the hidden maps and modes.
   $('flt-clear').addEventListener('click', () => {
     S.maps = [];
     S.modes = [];
     sync();
   });
-  // One drawer holds both: the camo grind definition and the hidden maps and modes.
-  $('grind-toggle').addEventListener('click', () => {
-    const open = $('grind-body').hidden;
-    $('grind-body').hidden = !open;
-    $('event-body').hidden = !open;
-    $('flt-body').hidden = !open;
+  // One drawer holds the camo grind definition, the event maps and the hidden maps and modes. It opens and
+  // closes from its button. It also closes from the Close button at its foot, with the Escape key, and
+  // with a click anywhere outside the bar.
+  const drawer = (open) => {
+    for (const id of ['grind-body', 'event-body', 'flt-body']) $(id).hidden = !open;
     $('grind-toggle').setAttribute('aria-expanded', String(open));
     if (open) sync();
+  };
+  // The note that explains Raw and Stabilized, opened by the ? button beside the switch.
+  const viewNote = (open) => {
+    $('view-note').hidden = !open;
+    $('view-help').setAttribute('aria-expanded', String(open));
+  };
+  $('grind-toggle').addEventListener('click', () => drawer($('grind-body').hidden));
+  $('grind-close').addEventListener('click', () => {
+    drawer(false);
+    $('grind-toggle').focus();
+  });
+  $('view-help').addEventListener('click', () => viewNote($('view-note').hidden));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!$('grind-body').hidden) drawer(false);
+    viewNote(false);
+  });
+  document.addEventListener('click', (e) => {
+    if ($('report').hidden || !e.target.isConnected || e.target.closest('.top')) return;
+    if (!$('grind-body').hidden) drawer(false);
+    viewNote(false);
   });
   // On a phone the switches sit behind one Filters button so the sticky bar stays small.
   $('flt-more').addEventListener('click', () => {
@@ -591,12 +645,12 @@
     timer = setTimeout(sync, 150);
   });
 
-  // set(patch) changes any part of the state, for tests and for the console.
   // A value in the side by side table: switch to that rating and page, then bring the panel it comes from into view.
   document.addEventListener('click', (e) => {
     const b = e.target.closest ? e.target.closest('[data-go]') : null;
     if (!b) return;
-    Object.assign(S, { rating: b.dataset.rating, page: b.dataset.page });
+    Object.assign(S, { rating: b.dataset.rating || S.rating, page: b.dataset.page });
+    viewNote(false);
     sync();
     const target = document.getElementById(b.dataset.go);
     if (!target) return;
